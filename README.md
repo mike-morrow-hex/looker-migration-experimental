@@ -1,7 +1,7 @@
 # Looker → Hex Migration Skill (Experimental)
 
 > [!WARNING]
-> **This is an experimental version of the Looker migration skill.** It targets Hex 4.0 code projects and is still being tested, so expect rough edges and breaking changes. It is not the official release. The supported version lives in [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills). This one installs as a separate skill named **`looker-migration-experimental`** (the official one is `looker-migration`), so both can be installed side by side without clashing.
+> **This is an experimental version of the Looker migration skill.** It targets Hex 4.0 code projects and is still being tested, so expect rough edges and breaking changes. It is not the official release. The more official version lives in [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills). This one installs as a separate skill named **`looker-migration-experimental`** (the official one is `looker-migration`), so both can be installed side by side without clashing.
 >
 > **Hex 4.0 is in public beta.** Code projects, and the MCP tools that build them, may change. Where this repo differs from Hex's current behavior, follow the live guide the MCP returns (`get_code_project_guide`) and [Hex's 4.0 docs](https://learn.hex.tech/docs/hex-4-0/what-is-hex-4-0).
 
