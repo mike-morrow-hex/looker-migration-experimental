@@ -1,7 +1,8 @@
 ---
-name: looker-migration
+name: looker-migration-experimental
 description: >-
-  Migrate Looker dashboards/Looks into a Hex code project (Hex 4.0) through the
+  EXPERIMENTAL (Hex 4.0 public beta). Migrate Looker dashboards/Looks into a
+  Hex code project (Hex 4.0) through the
   Hex MCP code-project tools. Use when someone wants to convert, port, rebuild, or
   migrate Looker content (LookML models/explores, user-defined or LookML
   dashboards, Looks) into Hex. This coding agent discovers content over the Looker
@@ -15,7 +16,7 @@ description: >-
   "Looker → Hex", "Looker to a Hex code project".
 ---
 
-# Looker → Hex code project migration
+# Looker → Hex code project migration (experimental)
 
 This coding agent migrates a Looker dashboard into a **Hex code project** (Hex 4.0)
 and builds it **directly** with the Hex MCP code-project tools. You discover the

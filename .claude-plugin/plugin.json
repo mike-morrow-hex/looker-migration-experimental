@@ -1,12 +1,21 @@
 {
-  "name": "looker-migration",
+  "name": "looker-migration-experimental",
   "version": "2.0.0",
-  "description": "Migrate Looker dashboards/Looks into Hex. Builds a Hex code project (Hex 4.0) through the Hex MCP: discovers content over the Looker REST API, reuses an existing published Hex semantic project where one covers the data (never authors a semantic model), falls back to warehouse SQL cells, builds a React app from hexkit cells, and verifies with a SQL-fidelity gate (numeric parity against Looker's own values) and a screenshot-based visual-QA loop.",
+  "description": "EXPERIMENTAL (Hex 4.0 public beta). Migrate Looker dashboards/Looks into Hex. Builds a Hex code project (Hex 4.0) through the Hex MCP: discovers content over the Looker REST API, reuses an existing published Hex semantic project where one covers the data (never authors a semantic model), falls back to warehouse SQL cells, builds a React app from hexkit cells, and verifies with a SQL-fidelity gate (numeric parity against Looker's own values) and a screenshot-based visual-QA loop.",
   "author": {
     "name": "Rachel Herrera",
     "url": "https://github.com/rherrera89"
   },
-  "repository": "https://github.com/hex-inc/hex-skills",
+  "repository": "https://github.com/mike-morrow-hex/looker-migration-experimental",
   "license": "MIT",
-  "keywords": ["hex", "looker", "lookml", "migration", "dashboards", "analytics", "ai-agents"]
+  "keywords": [
+    "hex",
+    "looker",
+    "lookml",
+    "migration",
+    "dashboards",
+    "analytics",
+    "ai-agents",
+    "experimental"
+  ]
 }

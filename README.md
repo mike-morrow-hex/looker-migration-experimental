@@ -1,7 +1,7 @@
 # Looker → Hex Migration Skill (Experimental)
 
 > [!WARNING]
-> **This is an experimental version of the Looker migration skill.** It targets Hex 4.0 code projects and is still being tested, so expect rough edges and breaking changes. It is not the official release. The supported version lives in [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills), and the install commands below install that version, not this one.
+> **This is an experimental version of the Looker migration skill.** It targets Hex 4.0 code projects and is still being tested, so expect rough edges and breaking changes. It is not the official release. The supported version lives in [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills). This one installs as a separate skill named **`looker-migration-experimental`** (the official one is `looker-migration`), so both can be installed side by side without clashing.
 >
 > **Hex 4.0 is in public beta.** Code projects, and the MCP tools that build them, may change. Where this repo differs from Hex's current behavior, follow the live guide the MCP returns (`get_code_project_guide`) and [Hex's 4.0 docs](https://learn.hex.tech/docs/hex-4-0/what-is-hex-4-0).
 
@@ -63,24 +63,26 @@ If you want the dashboards to run against a governed semantic model, create the 
 
 ## Install
 
+This installs the **experimental** skill, `looker-migration-experimental`. For the official version, see [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills) (`looker-migration`). If this repo is private, you need read access to it, and your git or `gh` login must be able to clone it.
+
 ### Claude Code (plugin marketplace)
 
 ```
-/plugin marketplace add hex-inc/hex-skills
-/plugin install looker-migration@hex-skills
+/plugin marketplace add mike-morrow-hex/looker-migration-experimental
+/plugin install looker-migration-experimental@looker-migration-experimental
 ```
 
 ### Any agent CLI (cross-tool, Agent Skills standard)
 
 ```
-npx skills add hex-inc/hex-skills --skill looker-migration
+npx skills add mike-morrow-hex/looker-migration-experimental
 ```
 
 ### OpenAI Codex
 
 Clone the repo and ask Codex to follow `SKILL.md` at the repo root.
 
-Then invoke it via your agent (e.g. a `/looker-migration` command), or just ask to "migrate my Looker dashboards to Hex" — the `description` frontmatter triggers it.
+Then invoke it through your agent (for example, a `/looker-migration-experimental` command), or just ask to "migrate my Looker dashboards to Hex". The `description` frontmatter triggers it. If you also have the official `looker-migration` skill installed, name this one explicitly so the agent picks the right one.
 
 ## First-time setup
 1. `cp credentials/looker.env.example credentials/looker.env` and fill in your Looker **base URL** + **API3 client_id/secret** (or use `~/.looker/looker.ini`). Gitignored — never commit it.
