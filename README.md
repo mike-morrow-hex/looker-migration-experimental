@@ -40,8 +40,7 @@ npx skills add hex-inc/hex-skills --skill looker-migration
 
 ### OpenAI Codex
 
-Clone the repo and ask Codex to follow `skills/looker-migration/SKILL.md` (or see
-[`AGENTS.md`](../../AGENTS.md) at the repo root).
+Clone the repo and ask Codex to follow `SKILL.md` at the repo root.
 
 Then invoke it via your agent (e.g. a `/looker-migration` command), or just ask to "migrate my Looker dashboards to Hex" — the `description` frontmatter triggers it.
 

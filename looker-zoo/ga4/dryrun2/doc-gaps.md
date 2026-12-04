@@ -1,6 +1,6 @@
 # Skill-doc gaps from the GA4 `page_funnel` dry run
 
-Skill paths are relative to `skills/looker-migration/`. GA4 paths are relative to `ga_four_block/`.
+Skill paths are relative to the repo root. GA4 paths are relative to `ga_four_block/`.
 The gaps are ranked by how likely each one is to produce a **wrong number** if the agent follows the docs literally.
 
 ## A. Gaps / silences / judgment calls (ranked)
