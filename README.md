@@ -26,6 +26,36 @@ Looker has two independent layers; the skill converts them separately:
 ## Looker hands you the SQL and the numbers
 Looker will hand you both the **generated SQL** (`looker_fetch.py sql` → `POST /queries/run/sql`) and the **actual result values** (`looker_fetch.py query` → `POST /queries/run/json`) over the API. So you translate the LookML with Looker's own SQL as a structural reference, and the SQL-fidelity gate gets a real **numeric parity oracle** — a direct value check against Looker's own answers. Because `evaluate_code_project_artifacts` reads Hex's values too, the gate is a value-vs-value diff on both sides.
 
+## Out of scope: creating semantic projects from LookML
+
+**This skill does not create Hex semantic projects or semantic models from LookML.** That's deliberate. The Hex MCP tools the skill uses can find, inspect, and query semantic projects that already exist, but they can't create or publish new ones. The skill doesn't try to work around this. Instead, it reads the LookML to understand what each tile computes. Then it either reuses an **existing, published** Hex semantic project that covers the tile, or falls back to a **warehouse SQL cell** where none does. Any coverage gaps go into the handoff notes.
+
+So if the customer has no Hex semantic layer yet, running the skill as-is produces a code project where every tile is SQL. The numbers are still checked against Looker, but the business logic lives in SQL cells rather than in a governed model.
+
+### Want the migrated app on a semantic model? Build the model first
+
+If you want the dashboards to run against a governed semantic model, create the semantic project **before** you run this skill. The skill only reuses semantic projects that are already published when it runs. Follow these steps in order:
+
+1. **Get the LookML.** Clone the Looker project's Git repo, or pull it with `scripts/looker_fetch.py` (see [First-time setup](#first-time-setup)). You need the views, explores, and model files.
+
+2. **Create the semantic model.** There are two options.
+
+   **Option A: have a coding agent convert the LookML into a spec file.** Point a coding agent (Claude Code, Codex, Cursor, …) at the `.lkml` files and ask it to translate them into one of these formats:
+   - **Hex's YAML modeling spec** ([docs](https://learn.hex.tech/docs/connect-to-data/semantic-models/semantic-authoring/modeling-specification)). Write one `type: model` document per LookML view, with `dimensions`, `measures`, and `relations`. LookML explore joins become `relations`. Every model needs at least one `unique: true` dimension, usually the primary key.
+   - **Apache Ossie** ([docs](https://learn.hex.tech/docs/connect-to-data/semantic-models/semantic-model-sync/ossie)), an open, vendor-neutral YAML spec that the Hex CLI converts into Hex models. Ossie support in Hex is currently **Alpha**. It needs a Team or Enterprise plan, the Hex CLI, and a workspace token. Every field and metric needs a `datatype`.
+
+   [`reference/lookml-semantics.md`](reference/lookml-semantics.md) explains how LookML constructs map to SQL, which is useful context for the agent. Review the output by hand, especially measures with filters, derived tables, and Liquid.
+
+   **Option B: build the semantic project in the Hex UI.** Create a semantic project on the same data connection as the Looker model, and author the models in Hex's semantic authoring editor, using the LookML as your reference.
+
+3. **Sync and publish the semantic project in Hex.** For Option A, create a semantic project of type Hex in the UI. Then sync your files into it with the Hex CLI (Context Sync: `hex_context.config.yaml`, then `hex context preview`, then publish). For Ossie, add `convert: from: ossie` to that config. You can also convert locally first with `hex context semantic-project convert --from ossie --to hex`. Either way, **publish** it, because the skill only finds published projects.
+
+4. **Check the model against Looker.** Run a few semantic queries in Hex and compare the key measures with the same Looker explore before you build anything on top. A wrong measure here would spread to every tile that uses it.
+
+5. **Run this skill.** It finds the published semantic project with `search_context` and checks whether it covers each tile. For tiles it covers, the skill writes semantic query cells (`dataflow/*.query.yml`) against the model, and the 4.0 app reads from those cells. Tiles the model doesn't cover still fall back to SQL cells. Every tile, semantic or SQL, goes through the same check against Looker's numbers. If more than one semantic project could fit, tell the agent which one to use.
+
+6. **Fill any gaps and re-run.** If the handoff notes list measures the model is missing, add them to the semantic project, publish again, and re-run the skill for those tiles to replace the SQL cells with semantic query cells.
+
 ## Install
 
 ### Claude Code (plugin marketplace)
