@@ -65,11 +65,12 @@ If you want the dashboards to run against a governed semantic model, create the 
 
 This installs the **experimental** skill, `looker-migration-experimental`. For the official version, see [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills) (`looker-migration`). If this repo is private, you need read access to it, and your git or `gh` login must be able to clone it.
 
-### Claude Code (plugin marketplace)
+### Claude Code
+
+Clone the repo into your skills folder. Name the folder `looker-migration-experimental` so it matches the skill name:
 
 ```
-/plugin marketplace add mike-morrow-hex/looker-migration-experimental
-/plugin install looker-migration-experimental@looker-migration-experimental
+git clone https://github.com/mike-morrow-hex/looker-migration-experimental ~/.claude/skills/looker-migration-experimental
 ```
 
 ### Any agent CLI (cross-tool, Agent Skills standard)
@@ -82,7 +83,7 @@ npx skills add mike-morrow-hex/looker-migration-experimental
 
 Clone the repo and ask Codex to follow `SKILL.md` at the repo root.
 
-Then invoke it through your agent (for example, a `/looker-migration-experimental` command), or just ask to "migrate my Looker dashboards to Hex". The `description` frontmatter triggers it. If you also have the official `looker-migration` skill installed, name this one explicitly so the agent picks the right one.
+Then invoke it through your agent (in Claude Code, `/looker-migration-experimental`), or just ask to "migrate my Looker dashboards to Hex". The `description` frontmatter triggers it. If you also have the official `looker-migration` skill installed, name this one explicitly so the agent picks the right one.
 
 ## First-time setup
 1. `cp credentials/looker.env.example credentials/looker.env` and fill in your Looker **base URL** + **API3 client_id/secret** (or use `~/.looker/looker.ini`). Gitignored — never commit it.
@@ -107,3 +108,7 @@ Then invoke it through your agent (for example, a `/looker-migration-experimenta
 2. **Batch the rest** with the id-list loop + `migrations.json` manifest.
 
 See [`SKILL.md`](SKILL.md) for each step in full.
+
+## Credits
+
+Based on the `looker-migration` skill in [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills) by Rachel Herrera ([@rherrera89](https://github.com/rherrera89)), MIT license.
