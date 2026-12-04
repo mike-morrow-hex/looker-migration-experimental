@@ -32,11 +32,22 @@ own render).
 > `presentation/apps/app/`, assembled from charts, KPI cards, tables, and inputs.
 > The app only reads artifacts; every number lives in an inspectable, evaluable cell.
 
+> **Hex 4.0 only, and 4.0 is in public beta.** This is an experimental version of
+> the skill. Everything here assumes the Hex 4.0 code-project MCP tools. If this doc
+> and the live `get_code_project_guide` disagree, follow the guide.
+
 ## Hard rules
 
-1. **Build through the Hex MCP code-project tools only.** The `hex project`,
-   `hex cell`, and `hex thread` CLI commands work on classic notebook projects and
-   cannot create or edit a code project. Don't use them for the build.
+1. **Build through the Hex 4.0 code-project MCP tools only** (`create_code_project`,
+   `get_code_project_guide`, `write_code_project_file`, `edit_code_project_file`,
+   `link_code_project_data_connection`, `evaluate_code_project_artifacts`,
+   `get_code_project_screenshot`, and the other `*_code_project_*` tools). The same
+   Hex MCP server also has classic Hex 3.0 notebook tools (`create_project`,
+   `create_cell`, `update_cell`, `run_cell`, `run_notebook`, `get_cell_output`).
+   **Don't use them:** they build notebook projects, not code projects. The
+   `hex project`, `hex cell`, and `hex thread` CLI commands are notebook-only too.
+   If the code-project tools aren't available in the session, stop and tell the
+   user (the workspace needs Hex 4.0). Don't fall back to a notebook build.
 2. **Never create a semantic model.** Do not author, convert, stage, or publish
    semantic-model YAML, and do not create a semantic project. The Hex MCP can find,
    inspect, and query **existing published** semantic projects, and it can create

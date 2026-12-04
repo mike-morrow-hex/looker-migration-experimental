@@ -2,6 +2,11 @@
 
 > [!WARNING]
 > **This is an experimental version of the Looker migration skill.** It targets Hex 4.0 code projects and is still being tested, so expect rough edges and breaking changes. It is not the official release. The supported version lives in [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills), and the install commands below install that version, not this one.
+>
+> **Hex 4.0 is in public beta.** Code projects, and the MCP tools that build them, may change. Where this repo differs from Hex's current behavior, follow the live guide the MCP returns (`get_code_project_guide`) and [Hex's 4.0 docs](https://learn.hex.tech/docs/hex-4-0/what-is-hex-4-0).
+
+> [!IMPORTANT]
+> **For agents: this skill uses only the Hex 4.0 code-project MCP tools.** Build with `create_code_project`, `get_code_project_guide`, `write_code_project_file`, `edit_code_project_file`, `link_code_project_data_connection`, `evaluate_code_project_artifacts`, `get_code_project_screenshot`, and the other `*_code_project_*` tools. Do **not** use the classic Hex 3.0 notebook tools on the same MCP server (`create_project`, `create_cell`, `update_cell`, `run_cell`, `run_notebook`, …) or the `hex project` / `hex cell` CLI commands, because they build notebook projects, not code projects. If the code-project tools aren't available, stop and tell the user. Don't fall back to the notebook tools. The official `hex-inc/hex-skills` version of this skill works differently: it builds a classic notebook project and hands the build to Hex's in-product notebook agent. Don't mix its instructions with these.
 
 A durable, portable **agent skill** that migrates Looker dashboards and Looks into a **Hex code project** (Hex 4.0). This coding agent discovers content over the Looker REST API 4.0, resolves the LookML model's connection to a Hex data connection, translates the LookML, and **builds the project itself through the Hex MCP code-project tools**: data-layer cells in `dataflow/` and a React app assembled from hexkit cells. It verifies with a SQL-fidelity gate (numeric parity against Looker) and a screenshot-based visual-QA loop. It's a standard [Agent Skill](https://vercel.com/docs/agent-resources/skills), so it works with any terminal coding agent (Codex, Cursor, Claude Code, …).
 
@@ -79,7 +84,7 @@ Then invoke it via your agent (e.g. a `/looker-migration` command), or just ask 
 
 ## First-time setup
 1. `cp credentials/looker.env.example credentials/looker.env` and fill in your Looker **base URL** + **API3 client_id/secret** (or use `~/.looker/looker.ini`). Gitignored — never commit it.
-2. Connect your agent to the **Hex MCP server** and confirm the code-project tools are available (`create_code_project`, `write_code_project_file`, `evaluate_code_project_artifacts`, `get_code_project_screenshot`, `search_context`). They require a workspace with Hex 4.0 code projects enabled.
+2. Connect your agent to the **Hex MCP server** and confirm the code-project tools are available (`create_code_project`, `write_code_project_file`, `evaluate_code_project_artifacts`, `get_code_project_screenshot`, `search_context`). They require a workspace with Hex 4.0 code projects enabled (currently a public beta). If you only see the classic notebook tools (`create_project`, `create_cell`, …), 4.0 isn't enabled. This skill won't work with those tools.
 3. Know which **Hex data connection** the migrated cells should query, and whether the customer has a published **semantic project** on it they want reused.
 4. *(Optional)* Install the [Hex CLI](https://hex.tech/product/cli) only to publish a guide (`hex guide`) or to look up connections read-only.
 5. Smoke-test: `python3 scripts/looker_fetch.py whoami`. Looker source PNGs render over the API; Hex screenshots come from the MCP, so no browser setup is needed.
