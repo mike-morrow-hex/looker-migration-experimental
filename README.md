@@ -1,4 +1,7 @@
-# Looker → Hex Migration Skill
+# Looker → Hex Migration Skill (Experimental)
+
+> [!WARNING]
+> **This is an experimental version of the Looker migration skill.** It targets Hex 4.0 code projects and is still being tested, so expect rough edges and breaking changes. It is not the official release. The supported version lives in [`hex-inc/hex-skills`](https://github.com/hex-inc/hex-skills), and the install commands below install that version, not this one.
 
 A durable, portable **agent skill** that migrates Looker dashboards and Looks into a **Hex code project** (Hex 4.0). This coding agent discovers content over the Looker REST API 4.0, resolves the LookML model's connection to a Hex data connection, translates the LookML, and **builds the project itself through the Hex MCP code-project tools**: data-layer cells in `dataflow/` and a React app assembled from hexkit cells. It verifies with a SQL-fidelity gate (numeric parity against Looker) and a screenshot-based visual-QA loop. It's a standard [Agent Skill](https://vercel.com/docs/agent-resources/skills), so it works with any terminal coding agent (Codex, Cursor, Claude Code, …).
 
