@@ -33,8 +33,7 @@ at it. That keeps every displayed value evaluable, so the gate stays valid.
    tools that declare them (for example `get_code_project_guide`).
 2. `get_code_project_guide` with topic `dag`, then `apps`.
 3. `create_code_project {title: "<Looker dashboard title>"}` → `projectRefId`,
-   `editorUrl`. **Give the customer the `editorUrl` right away.** Record both in the
-   manifest.
+   `editorUrl`. **Give the customer the `editorUrl` right away.** Record both in the migration log.
 4. `list_code_project_files` and read `hexdag.yaml` and `presentation/apps/app/`
    before editing them. Writable paths are `hexdag.yaml`, `dataflow/`,
    `presentation/`, and `working/`. Never edit generated stubs or `_hexdag/`.
@@ -233,8 +232,8 @@ that uses `useParameterState` and declares the parameter in `writableParameters`
    (inputs first, as Looker shows its filter bar). It writes `App.tsx`, reloads, and
    builds. It refuses once `App.tsx` exists; after that, mount new cells by editing
    `App.tsx`.
-2. **Several dashboards in one project** → one section or tab per source dashboard;
-   read the starter app before hand-editing the layout.
+2. **One dashboard per project.** Don't combine several Looker dashboards into one
+   code project. This skill migrates a single dashboard per run.
 3. `check_code_project_app` → build status + `previewUrl`. Fix build errors in the
    source; don't retry unchanged.
 4. Hand off to the visual-QA loop ([`visual-qa-loop.md`](visual-qa-loop.md)).

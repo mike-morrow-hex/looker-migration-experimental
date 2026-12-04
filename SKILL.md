@@ -1,7 +1,8 @@
 ---
 name: looker-migration-experimental
 description: >-
-  EXPERIMENTAL (Hex 4.0 public beta). Migrate Looker dashboards/Looks into a
+  EXPERIMENTAL (Hex 4.0 public beta). Designed for one dashboard at a time, not
+  bulk migration. Migrate Looker dashboards/Looks into a
   Hex code project (Hex 4.0) through the
   Hex MCP code-project tools. Use when someone wants to convert, port, rebuild, or
   migrate Looker content (LookML models/explores, user-defined or LookML
@@ -37,6 +38,14 @@ own render).
 > the skill. Everything here assumes the Hex 4.0 code-project MCP tools. If this doc
 > and the live `get_code_project_guide` disagree, follow the guide.
 
+> **One dashboard at a time.** This version is designed for single-dashboard
+> migration: one Looker dashboard (or Look) becomes one Hex code project, built and
+> verified end to end in a single run. It is **not** a bulk-migration tool. Don't
+> loop over a list of dashboards, build several in parallel, or put several
+> dashboards in one project. If the user asks for a bulk migration, explain this,
+> help them pick the dashboard to start with, and migrate that one. Each further
+> dashboard is its own run.
+
 ## Hard rules
 
 1. **Build through the Hex 4.0 code-project MCP tools only** (`create_code_project`,
@@ -63,6 +72,9 @@ own render).
 4. **Publish only when the customer asks.** Building, previewing, and screenshotting
    do not authorize publication.
 5. **Accuracy first, look and feel second.** Say this to the customer up front.
+6. **One dashboard per run.** Migrate exactly one dashboard or Look, finish it
+   (gate, visual QA, customer confirm), and stop. Don't start the next one
+   unprompted.
 
 ## Looker hands you the SQL and the numbers
 
@@ -116,29 +128,30 @@ secondary, offline path.
 
 ## Workflow at a glance
 
-0. **Prioritize and organize** the customer's dashboards into one shortlist.
-1. **Pilot 1–2 dashboards** end to end, then tune.
-2. **Port each dashboard:** resolve connection → fetch contract + generated SQL +
-   source PNG → understand + plan → find an existing semantic project → create the
-   code project → data-layer cells → **SQL-fidelity gate** → React cells + app →
+0. **Pick one dashboard.** If the customer hasn't named one, help them choose.
+1. **Port it:** resolve connection → fetch contract + generated SQL + source PNG →
+   understand + plan → find an existing semantic project → create the code
+   project → data-layer cells → **SQL-fidelity gate** → React cells + app →
    **visual-QA loop** → customer confirm → (optional) guide.
-3. **Batch the rest** with the manifest loop.
+2. **Stop and hand off.** Record the result in the migration log. The next
+   dashboard is a new run.
 
 ---
 
-# Step 0: Prioritize and organize (do this first)
+# Step 0: Pick the dashboard (do this first)
 
-Most Looker instances are 60–80% dead weight. **Don't migrate what nobody uses.**
+This skill migrates **one** dashboard per run. If the customer already named one,
+confirm it and skip to complexity triage. If they have many and want help choosing:
 
-1. **Take inventory.** `looker_fetch.py list-dashboards` (UDD + LookML), `list-looks`,
-   `list-models`. For usage, run an inline query against `model: system__activity`
+1. **Take a light inventory.** `looker_fetch.py list-dashboards` (UDD + LookML),
+   `list-looks`. For usage, run an inline query against `model: system__activity`
    (the `history` explore grouped by `dashboard.id` / `look.id`, run counts over the
-   last 90 days; needs `see_system_activity`). Per dashboard capture title, owner,
-   last run, 90-day run count, and "what decision does this drive?"
-2. **Prioritize on usage, business value, and freshness/ownership.** Get the customer
-   to confirm the buckets (it's their call): **Migrate**, **Archive/rebuild later**,
-   **Drop**. Collapse near-duplicates.
-3. **Organize into one shortlist** (dashboard ids, or the offline LookML checkout).
+   last 90 days; needs `see_system_activity`). This is read-only and only helps them choose.
+2. **Recommend a starting dashboard**, one that is well used and representative but
+   not the most complex. Most Looker instances are 60–80% dead weight, so steer
+   away from dashboards nobody runs.
+3. **Get the customer to confirm the one dashboard** for this run. Don't plan or
+   queue the rest. Each later dashboard is migrated in its own run.
 4. **Complexity triage: set expectations.** Flag up front:
    - **custom/marketplace viz** → approximate with the nearest hexkit chart, or a
      custom React cell; flag if nothing is faithful;
@@ -153,12 +166,11 @@ Most Looker instances are 60–80% dead weight. **Don't migrate what nobody uses
    - **scheduled delivery** → not part of this migration; flag it;
    - **derived tables / PDTs** → CTEs, same cost as in Looker.
 
-# First pass: cap at 1–2 dashboards
+# Start simple
 
-Migrate **one or two** dashboards end to end, then stop and tune. Pick one simple,
-representative dashboard and optionally one representative-complex one (a pivot, a
-table calc, a derived table). Go all the way to the customer's visual confirm, then
-fold fixes back into this playbook before batching.
+For a customer's first migration, prefer a simple, representative dashboard over the
+most complex one. Go all the way to the customer's visual confirm, and fold anything
+you learn back into this playbook before the next run.
 
 # Guiding the customer
 
@@ -258,23 +270,25 @@ fold fixes back into this playbook before batching.
 
 ---
 
-# Batch migration (id-list loop)
+# One dashboard per run (no bulk mode)
 
-**Phase 1: parallel, read-only.** For each dashboard: fetch contract + PNG, resolve the
-connection, read the explore's LookML, pull Looker's SQL per tile, cluster, and draft
-the plan. Run the semantic-project discovery once per data connection, not per
-dashboard. **Batch every ambiguous-connection and ambiguous-semantic-project question
-into one ask.**
+This version has no batch or bulk mode. One run is: one dashboard → one code project →
+gate → visual QA → customer confirm → handoff. Then stop.
 
-**Phase 2: sequential, mutating.** One dashboard at a time: create the project, write
-the data layer, run the gate, build the app. **Write the manifest after each.** A bad
-dashboard is marked `failed` and skipped, not fatal. Respect MCP rate limits (most
-writes are capped at 30–60 calls a minute); don't fan out project builds in parallel.
+- **Don't loop over a dashboard list**, and don't build several code projects in
+  parallel, even if the customer gives you a list. Migrate the first one they choose,
+  and let them start a new run for the next.
+- **Reuse earlier work across runs.** At the start of a run, read the migration log
+  (below) if it exists. Connection mappings and semantic-project choices already
+  confirmed for the same Looker connection or explore can be reused, so you don't
+  have to ask the customer again.
+- **Write the log entry when the run ends**, whether it passed or failed.
 
-**Phase 3: verify.** Run the visual-QA loop per dashboard, then present all editor
-links + source PNGs for the customer's confirm in one pass.
+### Migration log (`migrations.json`)
 
-### Manifest (`migrations.json`)
+A local running log with one entry per run, kept where the user runs the skill.
+Append to it at the end of each run; never use it as a to-do queue.
+
 ```json
 [
   {
@@ -288,7 +302,7 @@ links + source PNGs for the customer's confirm in one pass.
     "source_alias": null,
     "semantic_project_id": null,
     "agent_run": { "agent_chat_thread_id": null, "run_id": null },
-    "status": "pending",
+    "status": "verified",
     "tiles": 6,
     "clusters": [
       { "name": "funnel_base", "backing": "semantic", "tiles": ["t1", "t2", "t3"] },
@@ -299,10 +313,11 @@ links + source PNGs for the customer's confirm in one pass.
   }
 ]
 ```
-`status`: `pending → fetched → planned → created → data-layer → gated → app-built → verified | failed`.
+`status`: how far this run got: `fetched → planned → created → data-layer → gated → app-built → verified`, or `failed`.
 `backing`: `semantic` (a `*.query.yml` against an existing semantic project) or `sql`
-(a warehouse SQL cell). On rerun, skip `verified`. Record `failed` + the error in
-`notes` and continue.
+(a warehouse SQL cell). If a run fails, record `failed` + the error in `notes` and
+stop. Resuming that dashboard later is a new run that picks up from the recorded
+`code_project_id`.
 
 ---
 

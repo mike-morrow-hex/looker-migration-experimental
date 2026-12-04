@@ -47,7 +47,7 @@ Then attach it to the code project:
 `sourceAlias` that every warehouse cell names in
 `{{ config(source="<sourceAlias>") }}`. If it returns a link instead, the user
 must authenticate to that connection: give them the link, then retry. Record the
-id and alias in the manifest.
+id and alias in the migration log.
 
 Map Looker dialect → Hex connection type:
 

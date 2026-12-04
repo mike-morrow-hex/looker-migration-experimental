@@ -6,6 +6,9 @@
 > **Hex 4.0 is in public beta.** Code projects, and the MCP tools that build them, may change. Where this repo differs from Hex's current behavior, follow the live guide the MCP returns (`get_code_project_guide`) and [Hex's 4.0 docs](https://learn.hex.tech/docs/hex-4-0/what-is-hex-4-0).
 
 > [!IMPORTANT]
+> **Designed for one dashboard at a time, not bulk migration.** Each run migrates a single Looker dashboard (or Look) into a single Hex code project, verifies it end to end, and stops. To migrate more dashboards, start a new run for each one. Don't use this version to batch-migrate a whole Looker instance.
+
+> [!IMPORTANT]
 > **For agents: this skill uses only the Hex 4.0 code-project MCP tools.** Build with `create_code_project`, `get_code_project_guide`, `write_code_project_file`, `edit_code_project_file`, `link_code_project_data_connection`, `evaluate_code_project_artifacts`, `get_code_project_screenshot`, and the other `*_code_project_*` tools. Do **not** use the classic Hex 3.0 notebook tools on the same MCP server (`create_project`, `create_cell`, `update_cell`, `run_cell`, `run_notebook`, …) or the `hex project` / `hex cell` CLI commands, because they build notebook projects, not code projects. If the code-project tools aren't available, stop and tell the user. Don't fall back to the notebook tools. The official `hex-inc/hex-skills` version of this skill works differently: it builds a classic notebook project and hands the build to Hex's in-product notebook agent. Don't mix its instructions with these.
 
 A durable, portable **agent skill** that migrates Looker dashboards and Looks into a **Hex code project** (Hex 4.0). This coding agent discovers content over the Looker REST API 4.0, resolves the LookML model's connection to a Hex data connection, translates the LookML, and **builds the project itself through the Hex MCP code-project tools**: data-layer cells in `dataflow/` and a React app assembled from hexkit cells. It verifies with a SQL-fidelity gate (numeric parity against Looker) and a screenshot-based visual-QA loop. It's a standard [Agent Skill](https://vercel.com/docs/agent-resources/skills), so it works with any terminal coding agent (Codex, Cursor, Claude Code, …).
@@ -103,9 +106,11 @@ Then invoke it through your agent (in Claude Code, `/looker-migration-experiment
 | `looker-zoo/` | Offline regression fixtures. Their dry-run notes predate the code-project rewrite and still mention the old notebook build. |
 
 ## How to use it (short version)
-0. **Prioritize & organize** the customer's dashboards into one shortlist — migrate what's used (Looker's System Activity gives real usage), drop the dead weight.
-1. **Pilot 1–2 dashboards** end-to-end: understand → find an existing semantic project → code project data layer → SQL-fidelity gate (numbers vs the API) → React app → visual-QA loop → final human confirm. Tune.
-2. **Batch the rest** with the id-list loop + `migrations.json` manifest.
+One run = one dashboard.
+
+0. **Pick one dashboard.** Name it, or ask the agent to help you choose (it can pull usage from Looker's System Activity).
+1. **Migrate it end to end:** understand → find an existing semantic project → code project data layer → SQL-fidelity gate (numbers vs the API) → React app → visual-QA loop → final human confirm.
+2. **Stop.** For the next dashboard, start a new run. The agent reuses connection and semantic-project choices from earlier runs, which it records in a local `migrations.json` log.
 
 See [`SKILL.md`](SKILL.md) for each step in full.
 

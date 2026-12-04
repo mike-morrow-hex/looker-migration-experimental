@@ -331,7 +331,7 @@ Then emit **one cell per cluster** (`*.sql`, or `*.query.yml` when an existing s
 - a **scalar KPI** off an unrelated aggregation — a tiny dedicated query beats rolling it out of a wide df;
 - a **ratio-of-measures / non-additive measure** (margin %, conversion rate, `type: number` measures dividing two sums). Emit a thin **local DuckDB companion that reads the shared artifact**: `SELECT dim, SUM(a)/NULLIF(SUM(b), 0) AS ratio FROM {{ shared | table }} GROUP BY dim`; the chart plots `ratio`. Because it *reads* the consolidated cell, it doesn't fork the base query. (If an existing semantic project already defines the ratio correctly, query that measure instead; never add one to the model.)
 
-**Make it reviewable:** record the `cell → [tiles]` mapping in `working/plan.md` and the manifest. Target the **fewest cluster cells that don't force an incompatible grain** — usually 1–3 per dashboard, not one per tile.
+**Make it reviewable:** record the `cell → [tiles]` mapping in `working/plan.md` and the migration log. Target the **fewest cluster cells that don't force an incompatible grain** — usually 1–3 per dashboard, not one per tile.
 
 ## Status legend (how to record each translation)
 

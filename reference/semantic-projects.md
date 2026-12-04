@@ -47,7 +47,7 @@ of these hold. Otherwise it's **SQL-backed**.
 | Published | The project has a published version (unpublished drafts can't be linked). |
 
 Mixed dashboards are normal: some clusters semantic-backed, others SQL-backed. Record
-the decision and the reason per cluster in `working/plan.md` and the manifest
+the decision and the reason per cluster in `working/plan.md` and the migration log
 (`clusters[].backing`).
 
 **Ask the customer** when more than one project plausibly covers the data, or when a

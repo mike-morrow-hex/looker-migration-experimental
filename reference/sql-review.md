@@ -272,9 +272,8 @@ copy it either:
 4. **Note it in `working/plan.md`** (Gaps), so a later edit doesn't "helpfully"
    deduplicate or fix it.
 
-**In batch mode** this runs per dashboard in Phase 2 (sequential), after the data
-layer and before any React cells. Record the gate
-result (including the parity outcome, e.g. "3/3 clusters tie to Looker") in the
-manifest `gate`/`notes`. The independent-review subagent is safe to spawn per
-dashboard; keep the visual-QA loop's final human confirm in the main thread
-(Phase 3).
+**In each run** the gate runs once, after the data layer and before any React
+cells. Record the gate result (including the parity outcome, e.g. "3/3 clusters tie
+to Looker") in the migration log's `gate`/`notes`. The independent-review subagent is
+safe to spawn for the gate; keep the visual-QA loop's final human confirm in the main
+thread.
